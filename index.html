@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>VagaCerta</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: #f2f2f2;
+  margin: 0;
+  padding: 20px;
+  text-align: center;
+}
+.card {
+  background: #fff;
+  padding: 20px;
+  margin: 10px auto;
+  max-width: 420px;
+  border-radius: 10px;
+}
+input, textarea, button {
+  width: 100%;
+  padding: 10px;
+  margin: 6px 0;
+}
+button {
+  background: #2e7d32;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  font-size: 16px;
+}
+.hidden { display: none; }
+.error { color: red; font-size: 14px; }
+</style>
+</head>
+
+<body>
+
+<div class="card" id="home">
+  <h2>VagaCerta</h2>
+  <p>Envio automático de currículos</p>
+  <button onclick="show('cadastro')">Criar conta</button>
+  <button onclick="show('login')">Entrar</button>
+</div>
+
+<div class="card hidden" id="cadastro">
+  <h3>Criar conta</h3>
+  <input id="emailCad" placeholder="Email">
+  <input id="senhaCad" type="password" placeholder="Senha (mín. 6)">
+  <div class="error" id="erroCad"></div>
+  <button onclick="cadastrar()">Cadastrar</button>
+</div>
+
+<div class="card hidden" id="login">
+  <h3>Login</h3>
+  <input id="emailLog" placeholder="Email">
+  <input id="senhaLog" type="password" placeholder="Senha">
+  <div class="error" id="erroLog"></div>
+  <button onclick="login()">Entrar</button>
+</div>
+
+<div class="card hidden" id="curriculo">
+  <h3>Currículo</h3>
+  <input id="nome" placeholder="Nome completo">
+  <input id="funcao" placeholder="Função desejada">
+  <textarea id="exp" placeholder="Experiência"></textarea>
+  <button onclick="salvarCurriculo()">Salvar currículo</button>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged }
+  from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+import { getFirestore, doc, setDoc }
+  from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyD8xWnS4JdZN43oy0rdYZ4KT9ZRtlKOEL8",
+  authDomain: "meu-curriculo-1fb6e.firebaseapp.com",
+  projectId: "meu-curriculo-1fb6e",
+  storageBucket: "meu-curriculo-1fb6e.firebasestorage.app",
+  messagingSenderId: "573657294576",
+  appId: "1:573657294576:web:88823f2ed258f05d8c8435"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+let usuarioLogado = null;
+
+onAuthStateChanged(auth, (user) => {
+  if (user) usuarioLogado = user;
+});
+
+window.show = (id) => {
+  document.querySelectorAll(".card").forEach(c => c.classList.add("hidden"));
+  document.getElementById(id).classList.remove("hidden");
+};
+
+window.cadastrar = () => {
+  createUserWithEmailAndPassword(auth, emailCad.value, senhaCad.value)
+    .then(() => show("curriculo"))
+    .catch(e => alert(e.message));
+};
+
+window.login = () => {
+  signInWithEmailAndPassword(auth, emailLog.value, senhaLog.value)
+    .then(() => show("curriculo"))
+    .catch(e => alert(e.message));
+};
+
+window.salvarCurriculo = async () => {
+  if (!usuarioLogado) {
+    alert("Aguarde um segundo e tente novamente.");
+    return;
+  }
+
+  await setDoc(doc(db, "curriculos", usuarioLogado.uid), {
+    nome: nome.value,
+    funcao: funcao.value,
+    experiencia: exp.value,
+    criadoEm: new Date()
+  });
+
+  alert("Currículo enviado com sucesso!");
+};
+</script>
+
+const firebaseConfig = {
+  apiKey: "AIzaSyD8xWnS4JdZN43oy0rdYZ4KT9ZRtlKOEL8",
+  authDomain: "meu-curriculo-1fb6e.firebaseapp.com",
+  projectId: "meu-curriculo-1fb6e",
+  storageBucket: "meu-curriculo-1fb6e.firebasestorage.app",
+  messagingSenderId: "573657294576",
+  appId: "1:573657294576:web:88823f2ed258f05d8c8435"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+/* NAVEGAÇÃO */
+window.show = (id) => {
+  document.querySelectorAll(".card").forEach(c => c.classList.add("hidden"));
+  document.getElementById(id).classList.remove("hidden");
+};
+
+/* CADASTRO */
+window.cadastrar = () => {
+  erroCad.innerText = "";
+  createUserWithEmailAndPassword(auth, emailCad.value, senhaCad.value)
+    .then(() => show("curriculo"))
+    .catch(err => erroCad.innerText = err.message);
+};
+
+/* LOGIN */
+window.login = () => {
+  erroLog.innerText = "";
+  signInWithEmailAndPassword(auth, emailLog.value, senhaLog.value)
+    .then(() => show("curriculo"))
+    .catch(err => erroLog.innerText = err.message);
+};
+
+/* SALVAR CURRÍCULO */
+window.salvarCurriculo = async () => {
+  await setDoc(doc(db, "curriculos", auth.currentUser.uid), {
+    nome: nome.value,
+    funcao: funcao.value,
+    experiencia: exp.value,
+    criadoEm: new Date()
+  });
+  alert("Currículo salvo com sucesso!");
+};
+</script>
+
+</body>
+</html>
